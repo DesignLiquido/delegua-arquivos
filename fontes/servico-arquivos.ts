@@ -31,7 +31,7 @@ export class ServicoArquivos {
      * @returns `true` se o diretório existe, e `false` em caso contrário.
      */
     async diretorioExiste(interpretador: { diretorioBase: string }, caminhoDiretorio: string): Promise<boolean> {
-        const caminhoDiretorioResolvido = this.sistemaArquivos.resolverCaminho(interpretador.diretorioBase, caminhoDiretorio);
+        const caminhoDiretorioResolvido = this.resolver(caminhoDiretorio);
         return this.sistemaArquivos.existeArquivo(caminhoDiretorioResolvido);
     }
 
@@ -40,7 +40,7 @@ export class ServicoArquivos {
      * @param caminhoArquivoOuDiretorio O caminho a ser testado.
      */
     async eArquivo(interpretador: { diretorioBase: string }, caminhoArquivoOuDiretorio: string): Promise<boolean> {
-        const caminhoResolvido = this.sistemaArquivos.resolverCaminho(interpretador.diretorioBase, caminhoArquivoOuDiretorio);
+        const caminhoResolvido = this.resolver(caminhoArquivoOuDiretorio);
         try {
             const informacoes = await this.sistemaArquivos.obterInformacoes(caminhoResolvido);
             return informacoes.eArquivo;
@@ -55,7 +55,7 @@ export class ServicoArquivos {
      * @param caminhoArquivoOuDiretorio O caminho a ser testado.
      */
     async eDiretorio(interpretador: { diretorioBase: string }, caminhoArquivoOuDiretorio: string): Promise<boolean> {
-        const caminhoResolvido = this.sistemaArquivos.resolverCaminho(interpretador.diretorioBase, caminhoArquivoOuDiretorio);
+        const caminhoResolvido = this.resolver(caminhoArquivoOuDiretorio);
         try {
             const informacoes = await this.sistemaArquivos.obterInformacoes(caminhoResolvido);
             return informacoes.eDiretorio;
@@ -69,8 +69,13 @@ export class ServicoArquivos {
     // falhas não levantam erro; operações devolvem `verdadeiro` em caso de sucesso,
     // `nulo` (texto) ou vetor vazio (listagem).
 
-    private resolver(interpretador: { diretorioBase: string } | undefined, caminho: string): string {
-        return this.sistemaArquivos.resolverCaminho(interpretador?.diretorioBase ?? this.diretorioAtual(), String(caminho));
+    /**
+     * Caminhos relativos são relativos ao diretório de trabalho, inclusive os iniciados por `.`,
+     * como na realização LLVM. (Em `abrir`, os iniciados por `.` são relativos ao diretório do
+     * programa.)
+     */
+    private resolver(caminho: string): string {
+        return String(caminho);
     }
 
     private caminhoValido(caminho: any): boolean {
@@ -80,14 +85,14 @@ export class ServicoArquivos {
     /** @returns `true` se o arquivo ou diretório existe. */
     async existe(interpretador: { diretorioBase: string }, caminho: string): Promise<boolean> {
         if (!this.caminhoValido(caminho)) return false;
-        return this.sistemaArquivos.existeArquivo(this.resolver(interpretador, caminho));
+        return this.sistemaArquivos.existeArquivo(this.resolver(caminho));
     }
 
     /** Cria o diretório, incluindo os intermediários. @returns `true` se o diretório existe ao final. */
     async criarDiretorio(interpretador: { diretorioBase: string }, caminho: string): Promise<boolean> {
         if (!this.caminhoValido(caminho)) return false;
         try {
-            await this.sistemaArquivos.criarDiretorio(this.resolver(interpretador, caminho));
+            await this.sistemaArquivos.criarDiretorio(this.resolver(caminho));
             return true;
         } catch {
             return false;
@@ -98,7 +103,7 @@ export class ServicoArquivos {
     async remover(interpretador: { diretorioBase: string }, caminho: string): Promise<boolean> {
         if (!this.caminhoValido(caminho)) return false;
         try {
-            await this.sistemaArquivos.remover(this.resolver(interpretador, caminho));
+            await this.sistemaArquivos.remover(this.resolver(caminho));
             return true;
         } catch {
             return false;
@@ -108,7 +113,7 @@ export class ServicoArquivos {
     async renomear(interpretador: { diretorioBase: string }, origem: string, destino: string): Promise<boolean> {
         if (!this.caminhoValido(origem) || !this.caminhoValido(destino)) return false;
         try {
-            await this.sistemaArquivos.renomear(this.resolver(interpretador, origem), this.resolver(interpretador, destino));
+            await this.sistemaArquivos.renomear(this.resolver(origem), this.resolver(destino));
             return true;
         } catch {
             return false;
@@ -119,7 +124,7 @@ export class ServicoArquivos {
     async listarDiretorio(interpretador: { diretorioBase: string }, caminho: string): Promise<string[]> {
         if (!this.caminhoValido(caminho)) return [];
         try {
-            const nomes = await this.sistemaArquivos.listarDiretorio(this.resolver(interpretador, caminho));
+            const nomes = await this.sistemaArquivos.listarDiretorio(this.resolver(caminho));
             return nomes.filter((nome) => nome !== '.' && nome !== '..').sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
         } catch {
             return [];
@@ -134,7 +139,7 @@ export class ServicoArquivos {
      */
     async criarDiretorioTemporario(interpretador: { diretorioBase: string }, diretorioPai: string, prefixo: string): Promise<string | null> {
         const base = this.caminhoValido(diretorioPai)
-            ? this.resolver(interpretador, diretorioPai)
+            ? this.resolver(diretorioPai)
             : this.sistemaArquivos.diretorioTemporarioSistema();
         const inicio = this.caminhoValido(prefixo) ? String(prefixo) : 'delegua-';
         try {
@@ -156,7 +161,7 @@ export class ServicoArquivos {
     async lerTexto(interpretador: { diretorioBase: string }, caminho: string): Promise<string | null> {
         if (!this.caminhoValido(caminho)) return null;
         try {
-            const buffer = await this.sistemaArquivos.lerArquivo(this.resolver(interpretador, caminho));
+            const buffer = await this.sistemaArquivos.lerArquivo(this.resolver(caminho));
             return buffer.toString('utf-8');
         } catch {
             return null;
@@ -168,7 +173,7 @@ export class ServicoArquivos {
         if (!this.caminhoValido(caminho)) return false;
         try {
             await this.sistemaArquivos.escreverArquivo(
-                this.resolver(interpretador, caminho),
+                this.resolver(caminho),
                 conteudo === null || conteudo === undefined ? '' : String(conteudo)
             );
             return true;
@@ -180,7 +185,7 @@ export class ServicoArquivos {
     async definirPermissoes(interpretador: { diretorioBase: string }, caminho: string, modo: number): Promise<boolean> {
         if (!this.caminhoValido(caminho)) return false;
         try {
-            await this.sistemaArquivos.definirPermissoes(this.resolver(interpretador, caminho), Number(modo));
+            await this.sistemaArquivos.definirPermissoes(this.resolver(caminho), Number(modo));
             return true;
         } catch {
             return false;
@@ -230,6 +235,6 @@ export class ServicoArquivos {
 
     caminhoAbsoluto(interpretador: { diretorioBase: string }, caminho: string): string | null {
         if (caminho === null || caminho === undefined) return null;
-        return this.sistemaArquivos.caminhoAbsoluto(this.resolver(interpretador, caminho));
+        return this.sistemaArquivos.caminhoAbsoluto(this.resolver(caminho));
     }
 }
