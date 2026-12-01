@@ -3,6 +3,8 @@ import * as os from 'os';
 import * as fs from 'fs';
 
 import {
+    abrir,
+    diretorioExiste,
     eArquivo,
     eDiretorio,
     caminhoAbsoluto,
@@ -144,5 +146,41 @@ describe('Operações de caminhos', () => {
 
     it('caminhoAbsoluto()', () => {
         expect(caminhoAbsoluto(interpretador, 'x')).toBe(caminho.resolve('x'));
+    });
+
+    it('caminhos iniciados por ponto são relativos ao diretório de trabalho, e não ao do programa', async () => {
+        const raiz = fs.realpathSync(fs.mkdtempSync(caminho.join(os.tmpdir(), 'delegua-arquivos-teste-')));
+        const trabalho = caminho.join(raiz, 'trabalho');
+        const programa = { diretorioBase: caminho.join(raiz, 'programa') };
+        fs.mkdirSync(trabalho);
+        fs.mkdirSync(programa.diretorioBase);
+        const diretorioAnterior = process.cwd();
+        process.chdir(trabalho);
+        try {
+            for (const relativo of ['.', '..', './x', '../x', 'x', './a/../x']) {
+                expect(caminhoAbsoluto(programa, relativo)).toBe(caminho.resolve(trabalho, relativo));
+            }
+
+            expect(await escreverTexto(programa, './x.txt', 'conteúdo')).toBe(true);
+            expect(fs.existsSync(caminho.join(trabalho, 'x.txt'))).toBe(true);
+            expect(fs.existsSync(caminho.join(programa.diretorioBase, 'x.txt'))).toBe(false);
+            expect(await lerTexto(programa, 'x.txt')).toBe('conteúdo');
+            expect(await lerTexto(programa, './x.txt')).toBe('conteúdo');
+            expect(await existe(programa, './x.txt')).toBe(true);
+            expect(await eArquivo(programa, './x.txt')).toBe(true);
+            expect(await eDiretorio(programa, '../trabalho')).toBe(true);
+            expect(await diretorioExiste(programa, '../trabalho')).toBe(true);
+            // `abrir` continua relativo ao diretório do programa.
+            await expect(abrir(programa, './x.txt')).rejects.toBeDefined();
+            expect(await listarDiretorio(programa, '.')).toEqual(['x.txt']);
+            expect(await criarDiretorio(programa, './d')).toBe(true);
+            expect(await renomear(programa, './x.txt', './d/y.txt')).toBe(true);
+            expect(await existe(programa, 'd/y.txt')).toBe(true);
+            expect(await remover(programa, './d')).toBe(true);
+            expect(await listarDiretorio(programa, './')).toEqual([]);
+        } finally {
+            process.chdir(diretorioAnterior);
+            fs.rmSync(raiz, { recursive: true, force: true });
+        }
     });
 });
