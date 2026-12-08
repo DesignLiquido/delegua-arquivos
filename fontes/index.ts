@@ -111,6 +111,47 @@ export function caminhoAbsoluto(interpretador: Interpretador, caminho: string): 
     return servicoArquivosPadrao.caminhoAbsoluto(interpretador, caminho);
 }
 
+// Operações sobre um arquivo aberto com `abrir`, com a mesma interface da realização LLVM
+// (`arquivos.paraTexto(arquivo)`). Equivalem aos métodos da classe `Arquivo`.
+
+/** O arquivo aberto recebido do interpretador, que pode chegar envolto em `{ valor }`. */
+function comoArquivo(arquivo: any): Arquivo {
+    const valor = arquivo instanceof Arquivo ? arquivo : arquivo?.valor;
+    if (!(valor instanceof Arquivo)) {
+        throw new Error('Esperado um arquivo aberto com `arquivos.abrir`.');
+    }
+    return valor;
+}
+
+export function paraTexto(_interpretador: Interpretador, arquivo: Arquivo): string {
+    return comoArquivo(arquivo).paraTexto();
+}
+
+export async function escrever(_interpretador: Interpretador, arquivo: Arquivo, texto: string): Promise<void> {
+    await comoArquivo(arquivo).escrever(texto);
+}
+
+export async function sobrescrever(_interpretador: Interpretador, arquivo: Arquivo, texto: string): Promise<void> {
+    await comoArquivo(arquivo).sobrescrever(texto);
+}
+
+export async function recarregar(_interpretador: Interpretador, arquivo: Arquivo): Promise<void> {
+    await comoArquivo(arquivo).recarregar();
+}
+
+export function instanciaEArquivo(_interpretador: Interpretador, arquivo: Arquivo): boolean {
+    return comoArquivo(arquivo).eArquivo();
+}
+
+export function instanciaEDiretorio(_interpretador: Interpretador, arquivo: Arquivo): boolean {
+    return comoArquivo(arquivo).eDiretorio();
+}
+
+/** No Node.js, a memória do arquivo é liberada pelo coletor de lixo: nada a fazer além de validar o argumento. */
+export function liberar(_interpretador: Interpretador, arquivo: Arquivo): void {
+    comoArquivo(arquivo);
+}
+
 export * from './arquivo';
 export * from './interfaces';
 export * from './infraestruturas';

@@ -11,17 +11,30 @@ import {
     diretorioPessoal,
     eArquivo,
     eDiretorio,
+    escrever,
     escreverTexto,
     existe,
+    instanciaEArquivo,
+    instanciaEDiretorio,
     juntarCaminhos,
     lerTexto,
+    liberar,
     listarDiretorio,
     nomeBase,
+    paraTexto,
+    recarregar,
     remover,
-    renomear
+    renomear,
+    sobrescrever
 } from ".";
 
 const argumento = (nome: string, tipo: string) => ({ nome, tipo });
+
+/**
+ * Arquivo aberto com `abrir`: no node, uma instância de `Arquivo` (com métodos); publicado como
+ * `opaco:arquivo`, o tipo da realização llvm, para que as interfaces das realizações sejam idênticas.
+ */
+const argumentoArquivo = { nome: 'arquivo', tipo: 'Arquivo', tipoPublicado: 'opaco:arquivo' };
 
 const definicaoEArquivo = {
     tipoRetorno: 'lógico',
@@ -92,6 +105,7 @@ export const DeleguaModuloArquivos = {
     // Métodos
     abrir: {
         tipoRetorno: 'Arquivo',
+        tipoRetornoPublicado: 'opaco:arquivo',
         funcao: abrir,
         argumentos: [
             {
@@ -119,6 +133,50 @@ export const DeleguaModuloArquivos = {
     'éArquivo': definicaoEArquivo,
     eDiretorio: definicaoEDiretorio,
     'éDiretório': definicaoEDiretorio,
+
+    // Operações sobre um arquivo aberto com `abrir`, como na realização LLVM.
+    paraTexto: {
+        tipoRetorno: 'texto',
+        funcao: paraTexto,
+        argumentos: [argumentoArquivo],
+        documentacao: 'Conteúdo carregado do arquivo aberto.'
+    },
+    escrever: {
+        tipoRetorno: 'vazio',
+        funcao: escrever,
+        argumentos: [argumentoArquivo, argumento('texto', 'texto')],
+        documentacao: 'Acrescenta `texto` ao final do arquivo aberto.'
+    },
+    sobrescrever: {
+        tipoRetorno: 'vazio',
+        funcao: sobrescrever,
+        argumentos: [argumentoArquivo, argumento('texto', 'texto')],
+        documentacao: 'Substitui o conteúdo do arquivo aberto por `texto`.'
+    },
+    recarregar: {
+        tipoRetorno: 'vazio',
+        funcao: recarregar,
+        argumentos: [argumentoArquivo],
+        documentacao: 'Lê novamente o conteúdo do arquivo aberto.'
+    },
+    instanciaEArquivo: {
+        tipoRetorno: 'lógico',
+        funcao: instanciaEArquivo,
+        argumentos: [argumentoArquivo],
+        documentacao: 'Se o arquivo aberto é um arquivo.'
+    },
+    instanciaEDiretorio: {
+        tipoRetorno: 'lógico',
+        funcao: instanciaEDiretorio,
+        argumentos: [argumentoArquivo],
+        documentacao: 'Se o arquivo aberto é um diretório.'
+    },
+    liberar: {
+        tipoRetorno: 'vazio',
+        funcao: liberar,
+        argumentos: [argumentoArquivo],
+        documentacao: 'Libera o arquivo aberto antes do fim do seu ciclo de vida.'
+    },
 
     // Sistema de arquivos (lógico: verdadeiro em caso de sucesso).
     existe: { tipoRetorno: 'lógico', funcao: existe, argumentos: [argumento('caminho', 'texto')] },
