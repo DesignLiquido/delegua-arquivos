@@ -1,6 +1,6 @@
 {
   "name": "@designliquido/delegua-arquivos",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Biblioteca para acessos a arquivos e diretórios em Delégua",
   "main": "index.js",
   "types": "index.d.ts",
