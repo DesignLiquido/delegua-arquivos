@@ -30,6 +30,12 @@ import {
 
 const argumento = (nome: string, tipo: string) => ({ nome, tipo });
 
+/**
+ * Arquivo aberto com `abrir`: no node, uma instância de `Arquivo` (com métodos); publicado como
+ * `opaco:arquivo`, o tipo da realização llvm, para que as interfaces das realizações sejam idênticas.
+ */
+const argumentoArquivo = { nome: 'arquivo', tipo: 'Arquivo', tipoPublicado: 'opaco:arquivo' };
+
 const definicaoEArquivo = {
     tipoRetorno: 'lógico',
     funcao: eArquivo,
@@ -99,6 +105,7 @@ export const DeleguaModuloArquivos = {
     // Métodos
     abrir: {
         tipoRetorno: 'Arquivo',
+        tipoRetornoPublicado: 'opaco:arquivo',
         funcao: abrir,
         argumentos: [
             {
@@ -131,43 +138,43 @@ export const DeleguaModuloArquivos = {
     paraTexto: {
         tipoRetorno: 'texto',
         funcao: paraTexto,
-        argumentos: [argumento('arquivo', 'Arquivo')],
+        argumentos: [argumentoArquivo],
         documentacao: 'Conteúdo carregado do arquivo aberto.'
     },
     escrever: {
         tipoRetorno: 'vazio',
         funcao: escrever,
-        argumentos: [argumento('arquivo', 'Arquivo'), argumento('texto', 'texto')],
+        argumentos: [argumentoArquivo, argumento('texto', 'texto')],
         documentacao: 'Acrescenta `texto` ao final do arquivo aberto.'
     },
     sobrescrever: {
         tipoRetorno: 'vazio',
         funcao: sobrescrever,
-        argumentos: [argumento('arquivo', 'Arquivo'), argumento('texto', 'texto')],
+        argumentos: [argumentoArquivo, argumento('texto', 'texto')],
         documentacao: 'Substitui o conteúdo do arquivo aberto por `texto`.'
     },
     recarregar: {
         tipoRetorno: 'vazio',
         funcao: recarregar,
-        argumentos: [argumento('arquivo', 'Arquivo')],
+        argumentos: [argumentoArquivo],
         documentacao: 'Lê novamente o conteúdo do arquivo aberto.'
     },
     instanciaEArquivo: {
         tipoRetorno: 'lógico',
         funcao: instanciaEArquivo,
-        argumentos: [argumento('arquivo', 'Arquivo')],
+        argumentos: [argumentoArquivo],
         documentacao: 'Se o arquivo aberto é um arquivo.'
     },
     instanciaEDiretorio: {
         tipoRetorno: 'lógico',
         funcao: instanciaEDiretorio,
-        argumentos: [argumento('arquivo', 'Arquivo')],
+        argumentos: [argumentoArquivo],
         documentacao: 'Se o arquivo aberto é um diretório.'
     },
     liberar: {
         tipoRetorno: 'vazio',
         funcao: liberar,
-        argumentos: [argumento('arquivo', 'Arquivo')],
+        argumentos: [argumentoArquivo],
         documentacao: 'Libera o arquivo aberto antes do fim do seu ciclo de vida.'
     },
 
